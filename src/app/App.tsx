@@ -202,8 +202,48 @@ const ABOUT_TRAITS = [
   },
 ];
 
+const PROJECT_MEDIA = {
+  "ai-research-agent": {
+    images: Object.entries(
+      import.meta.glob("../assets/projects/ai-research-agent/*.{png,jpg,jpeg,webp,gif}", {
+        eager: true,
+        import: "default",
+      }),
+    )
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([, src]) => src as string),
+    video: (
+      Object.values(
+        import.meta.glob("../assets/projects/ai-research-agent/*.{mp4,webm,mov}", {
+          eager: true,
+          import: "default",
+        }),
+      )[0] as string | undefined
+    ),
+  },
+  "cosmo-learn": {
+    images: Object.entries(
+      import.meta.glob("../assets/projects/cosmo-learn/*.{png,jpg,jpeg,webp,gif}", {
+        eager: true,
+        import: "default",
+      }),
+    )
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([, src]) => src as string),
+    video: (
+      Object.values(
+        import.meta.glob("../assets/projects/cosmo-learn/*.{mp4,webm,mov}", {
+          eager: true,
+          import: "default",
+        }),
+      )[0] as string | undefined
+    ),
+  },
+} as const;
+
 const PROJECTS = [
   {
+    id: "ai-research-agent" as const,
     title: "AI Research Agent",
     description:
       "Kiln turns hard LLM-systems questions into cited decision memos. LangGraph research pipeline with tool budgets, coverage gates, contradiction checks, and human approval — Web (React) to NestJS/BullMQ to a Python agent, with Postgres, Redis, and Qdrant under the hood.",
@@ -219,12 +259,12 @@ const PROJECTS = [
     ],
     category: "AI · Full Stack",
     highlight: "Evidence-backed memos",
-    live: "https://github.com/quangg1/AI_Research_Agent",
+    live: "", // Paste the deployed website URL here, if available.
+    youtube: "", // Kiln uses image slides only.
     repo: "https://github.com/quangg1/AI_Research_Agent",
-    tagline: "Research that cites its sources",
-    visual: "agent",
   },
   {
+    id: "cosmo-learn" as const,
     title: "Cosmo Learn",
     description:
       "I wanted space to feel less like a textbook and more like a place you can poke. A 3D solar system you can fly through, plus a tutor that answers when you get lost among the planets — orbits with real math, lessons that stick.",
@@ -240,10 +280,9 @@ const PROJECTS = [
     ],
     category: "Full Stack · AI",
     highlight: "Planets that behave",
-    live: "https://github.com/quangg1/ASTRO_EDU",
+    live: "", // Paste the deployed website URL here, if available.
+    youtube: "", // Paste the Cosmo Learn YouTube URL here.
     repo: "https://github.com/quangg1/ASTRO_EDU",
-    tagline: "Astronomy you can explore",
-    visual: "cosmo",
   },
 ];
 const EXPERIENCE = [
@@ -509,93 +548,267 @@ function useTypingEffect(
   return displayed;
 }
 
-function ProjectsGrid() {
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
-      {PROJECTS.map((project, idx) => (
-        <Reveal key={project.title} delay={idx * 0.08}>
-          <motion.article
-            whileHover={{ y: -4 }}
-            transition={{ duration: 0.25, ease: easeOut }}
-            className="project-card group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card/50"
-          >
-            <div
-              className={`relative aspect-[16/10] overflow-hidden border-b border-border ${
-                project.visual === "agent"
-                  ? "bg-[radial-gradient(ellipse_at_20%_0%,_rgba(220,38,38,0.35),_transparent_55%),radial-gradient(ellipse_at_90%_80%,_rgba(255,51,51,0.12),_transparent_50%)]"
-                  : "bg-[radial-gradient(ellipse_at_80%_10%,_rgba(59,130,246,0.28),_transparent_50%),radial-gradient(ellipse_at_10%_90%,_rgba(220,38,38,0.18),_transparent_55%)]"
-              }`}
-            >
-              <div className="absolute inset-0 opacity-[0.07] bg-[linear-gradient(rgba(255,255,255,0.06)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.06)_1px,transparent_1px)] bg-[size:28px_28px]" />
-              <div className="absolute left-5 top-5 flex items-center gap-2">
-                <span className="rounded-sm border border-primary/40 bg-black/40 px-2 py-1 text-[10px] font-mono uppercase tracking-widest text-primary backdrop-blur-sm">
-                  {project.category}
-                </span>
-              </div>
-              <div className="absolute bottom-5 left-5 right-5">
-                <p
-                  className="mb-1 text-[10px] font-mono uppercase tracking-[0.25em] text-primary/90"
-                  style={{ fontFamily: "'JetBrains Mono', monospace" }}
-                >
-                  {String(idx + 1).padStart(2, "0")} / Featured
-                </p>
-                <p
-                  className="text-3xl font-black leading-none text-foreground md:text-4xl"
-                  style={{ fontFamily: "'Rajdhani', sans-serif" }}
-                >
-                  {project.title}
-                </p>
-                <p className="mt-2 max-w-sm text-sm text-muted-foreground">
-                  {project.tagline}
-                </p>
-              </div>
-              <div className="pointer-events-none absolute -right-6 -top-6 h-28 w-28 rounded-full border border-primary/20 opacity-60 transition-transform duration-500 group-hover:scale-110" />
-              <div className="pointer-events-none absolute -right-2 top-8 h-16 w-16 rounded-full border border-white/10" />
-            </div>
+function getYouTubeEmbedUrl(url: string) {
+  const value = url.trim();
+  if (!value) return "";
+  const match = value.match(
+    /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/,
+  );
+  return match
+    ? `https://www.youtube.com/embed/${match[1]}?rel=0&modestbranding=1`
+    : "";
+}
 
-            <div className="flex flex-1 flex-col p-6 md:p-7">
-              <p className="mb-5 text-sm leading-relaxed text-muted-foreground">
-                {project.description}
-              </p>
-              <div className="mb-6 flex flex-wrap gap-2">
-                {project.tech.map((t) => (
-                  <span
-                    key={t}
-                    className="rounded-sm border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-mono text-foreground/75 transition-colors group-hover:border-primary/25"
-                  >
-                    {t}
-                  </span>
-                ))}
-              </div>
-              <div className="mt-auto flex flex-wrap items-center gap-3">
-                <motion.a
-                  href={project.repo}
+function ProjectSlider() {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [direction, setDirection] = useState(1);
+  const [mediaIndex, setMediaIndex] = useState(0);
+
+  const go = (next: number) => {
+    setDirection(
+      next > currentIndex ||
+        (currentIndex === PROJECTS.length - 1 && next === 0)
+        ? 1
+        : -1,
+    );
+    setCurrentIndex(next);
+    setMediaIndex(0);
+  };
+
+  const handleNext = () =>
+    go((currentIndex + 1) % PROJECTS.length);
+  const handlePrev = () =>
+    go((currentIndex - 1 + PROJECTS.length) % PROJECTS.length);
+
+  const project = PROJECTS[currentIndex];
+  const media = PROJECT_MEDIA[project.id];
+  const images = media.images;
+  const video = media.video;
+  const youtubeEmbed = getYouTubeEmbedUrl(project.youtube);
+  const mediaSlides: Array<{
+    type: "image" | "youtube" | "video";
+    src: string;
+  }> = images.map((src) => ({ type: "image", src }));
+
+  // Cosmo's YouTube demo sits at the center of its ordered image chain.
+  // Kiln stays image-only while its `youtube` value is empty.
+  const videoSrc = youtubeEmbed || video;
+  if (videoSrc) {
+    mediaSlides.splice(Math.ceil(images.length / 2), 0, {
+      type: youtubeEmbed ? "youtube" : "video",
+      src: videoSrc,
+    });
+  }
+
+  const slideCount = mediaSlides.length;
+  const activeSlide = mediaSlides[mediaIndex];
+
+  useEffect(() => {
+    if (slideCount <= 1 || activeSlide?.type === "youtube") return;
+    const id = window.setInterval(() => {
+      setMediaIndex((i) => (i + 1) % slideCount);
+    }, 4500);
+    return () => window.clearInterval(id);
+  }, [slideCount, currentIndex, activeSlide?.type]);
+
+  const liveUrl = project.live?.trim();
+  const showLive = Boolean(liveUrl) && liveUrl !== project.repo;
+
+  return (
+    <div className="relative w-full">
+      <div className="flex flex-col lg:flex-row gap-8 items-stretch bg-card/40 border border-border rounded-lg p-6 md:p-8 overflow-hidden">
+        <AnimatePresence mode="wait" custom={direction}>
+          <motion.div
+            key={project.title}
+            custom={direction}
+            initial={{ opacity: 0, x: direction * 28 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: direction * -28 }}
+            transition={{ duration: 0.35, ease: easeOut }}
+            className="w-full lg:w-1/2 flex flex-col justify-center"
+          >
+            <div className="flex items-center gap-3 mb-6">
+              <span className="text-xs font-mono text-primary border border-primary/30 px-2 py-1 rounded-sm">
+                {project.category}
+              </span>
+              <span className="text-xs font-mono text-muted-foreground">
+                {project.highlight}
+              </span>
+            </div>
+            <h3
+              className="text-3xl md:text-4xl font-bold text-foreground mb-4 tracking-wide"
+              style={{ fontFamily: "'Rajdhani', sans-serif" }}
+            >
+              {project.title}
+            </h3>
+            <p className="text-base text-muted-foreground leading-relaxed mb-8">
+              {project.description}
+            </p>
+            <div className="flex flex-wrap gap-2 mb-8">
+              {project.tech.map((t) => (
+                <span
+                  key={t}
+                  className="text-xs font-mono text-foreground/80 bg-white/5 border border-white/10 px-3 py-1.5 rounded-sm"
+                >
+                  {t}
+                </span>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <motion.a
+                href={project.repo}
+                target="_blank"
+                rel="noopener noreferrer"
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                className="btn-shine flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2.5 text-xs font-mono font-semibold hover:bg-accent transition-colors"
+              >
+                <Github size={14} /> View on GitHub
+              </motion.a>
+              {showLive && (
+                <a
+                  href={liveUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
-                  className="btn-shine inline-flex items-center gap-2 bg-primary px-4 py-2.5 text-xs font-mono font-semibold text-primary-foreground transition-colors hover:bg-accent"
+                  className="flex items-center gap-2 border border-border px-4 py-2.5 text-xs font-mono text-foreground/80 hover:border-primary/50 hover:text-primary transition-colors"
                 >
-                  <Github size={14} /> View on GitHub
-                </motion.a>
-                {project.live !== project.repo && (
-                  <a
-                    href={project.live}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 border border-border px-4 py-2.5 text-xs font-mono text-foreground/80 transition-colors hover:border-primary/50 hover:text-primary"
-                  >
-                    <ExternalLink size={14} /> Live demo
-                  </a>
-                )}
-                <span className="ml-auto hidden text-[10px] font-mono uppercase tracking-widest text-muted-foreground sm:inline">
-                  {project.highlight}
-                </span>
-              </div>
+                  <ExternalLink size={14} /> Live website
+                </a>
+              )}
             </div>
-          </motion.article>
-        </Reveal>
-      ))}
+          </motion.div>
+        </AnimatePresence>
+
+        <div className="w-full lg:w-1/2 relative aspect-[16/10] bg-zinc-950 border border-border rounded-md overflow-hidden group">
+          <div className="absolute top-0 left-0 right-0 h-10 bg-zinc-900 border-b border-border flex items-center px-4 z-20 gap-2">
+            <div className="flex gap-1.5">
+              <span className="w-3 h-3 rounded-full bg-red-500/80" />
+              <span className="w-3 h-3 rounded-full bg-yellow-500/80" />
+              <span className="w-3 h-3 rounded-full bg-green-500/80" />
+            </div>
+            <div className="mx-auto bg-black/50 border border-white/5 rounded-md px-4 py-1 text-[10px] font-mono text-muted-foreground w-1/2 text-center truncate">
+              {showLive
+                ? liveUrl!.replace(/^https?:\/\//, "")
+                : project.title.toLowerCase().replace(/\s+/g, "-")}
+            </div>
+          </div>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={`${project.id}-${mediaIndex}-${activeSlide?.type ?? "placeholder"}`}
+              initial={{ opacity: 0, scale: 1.03 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.98 }}
+              transition={{ duration: 0.4, ease: easeOut }}
+              className="absolute top-10 inset-x-0 bottom-0"
+            >
+              {activeSlide?.type === "youtube" ? (
+                <iframe
+                  src={activeSlide.src}
+                  title={`${project.title} demo video`}
+                  className="h-full w-full border-0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                />
+              ) : activeSlide?.type === "video" ? (
+                <video
+                  key={activeSlide.src}
+                  src={activeSlide.src}
+                  className="h-full w-full object-cover"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  controls
+                />
+              ) : activeSlide?.type === "image" ? (
+                <img
+                  src={activeSlide.src}
+                  alt={`${project.title} preview`}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div
+                  className={`flex h-full flex-col justify-between p-8 ${
+                    project.id === "ai-research-agent"
+                      ? "bg-[radial-gradient(ellipse_at_20%_0%,_rgba(220,38,38,0.35),_transparent_55%),radial-gradient(ellipse_at_90%_80%,_rgba(255,51,51,0.12),_transparent_50%)]"
+                      : "bg-[radial-gradient(ellipse_at_80%_10%,_rgba(59,130,246,0.28),_transparent_50%),radial-gradient(ellipse_at_10%_90%,_rgba(220,38,38,0.18),_transparent_55%)]"
+                  }`}
+                >
+                  <div className="absolute inset-0 top-10 opacity-[0.06] bg-[linear-gradient(rgba(255,255,255,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.08)_1px,transparent_1px)] bg-[size:28px_28px] pointer-events-none" />
+                  <p
+                    className="relative text-xs font-mono text-primary tracking-widest uppercase"
+                    style={{ fontFamily: "'JetBrains Mono', monospace" }}
+                  >
+                    {project.id === "ai-research-agent"
+                      ? "Research · memo · HITL"
+                      : "Orbit · tutor · explore"}
+                  </p>
+                  <div className="relative">
+                    <p
+                      className="text-4xl md:text-5xl font-black text-foreground leading-none mb-3"
+                      style={{ fontFamily: "'Rajdhani', sans-serif" }}
+                    >
+                      {String(currentIndex + 1).padStart(2, "0")}
+                    </p>
+                    <p className="text-sm text-muted-foreground max-w-sm leading-relaxed">
+                      {project.highlight}. Demo media coming soon — screenshots
+                      and a short live walkthrough will land here.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          </AnimatePresence>
+
+          {slideCount > 1 && (
+            <div className="absolute bottom-3 left-0 right-0 z-20 flex justify-center gap-1.5">
+              {Array.from({ length: slideCount }).map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => setMediaIndex(idx)}
+                  className={`h-1.5 rounded-full transition-all ${
+                    idx === mediaIndex ? "w-6 bg-primary" : "w-2 bg-white/30"
+                  }`}
+                  aria-label={`Media ${idx + 1}`}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between mt-6">
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={handlePrev}
+            className="p-3 border border-border rounded-sm text-muted-foreground hover:text-primary hover:border-primary/50 transition-colors"
+          >
+            <ChevronLeft size={20} />
+          </button>
+          <button
+            type="button"
+            onClick={handleNext}
+            className="p-3 border border-border rounded-sm text-muted-foreground hover:text-primary hover:border-primary/50 transition-colors"
+          >
+            <ChevronRight size={20} />
+          </button>
+        </div>
+        <div className="flex gap-3">
+          {PROJECTS.map((_, idx) => (
+            <button
+              key={idx}
+              type="button"
+              onClick={() => go(idx)}
+              className={`h-1.5 rounded-full transition-all duration-300 ${
+                idx === currentIndex ? "w-8 bg-primary" : "w-2 bg-border"
+              }`}
+            />
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
@@ -1692,7 +1905,7 @@ export default function App() {
             </a>
           </div>
 
-          <ProjectsGrid />
+          <ProjectSlider />
         </div>
       </section>
 
