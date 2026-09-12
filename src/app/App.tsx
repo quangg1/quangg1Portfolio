@@ -43,6 +43,9 @@ import {
   Gamepad2,
   Dumbbell,
   FileDown,
+  Volume2,
+  VolumeX,
+  Maximize2,
 } from "lucide-react";
 
 const imgAbout = (
@@ -261,7 +264,6 @@ const PROJECTS = [
     category: "AI · Full Stack",
     highlight: "Evidence-backed memos",
     live: "", // Paste the deployed website URL here, if available.
-    embedLive: false,
     youtube: "", // Kiln uses image slides only.
     repo: "https://github.com/quangg1/AI_Research_Agent",
     memoPdf: `${import.meta.env.BASE_URL}kiln-sample-memo.pdf`,
@@ -284,7 +286,6 @@ const PROJECTS = [
     category: "Full Stack · AI",
     highlight: "Planets that behave",
     live: "https://cosmo-learn-fr.onrender.com/",
-    embedLive: true, // Show a real, interactive iframe of `live` as the first demo slide.
     youtube: "", // Paste the Cosmo Learn YouTube URL here.
     repo: "https://github.com/quangg1/ASTRO_EDU",
     memoPdf: "",
@@ -386,6 +387,7 @@ function IntroSplash({
   const frames = [imgAbout, ...VERON_PHOTOS].filter(Boolean).slice(0, 5);
   const [frame, setFrame] = useState(0);
   const [ready, setReady] = useState(false);
+  const [muted, setMuted] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -442,15 +444,32 @@ function IntroSplash({
           <div className="absolute -bottom-2 -right-2 w-6 h-6 border-b-2 border-r-2 border-primary z-10" />
 
           {INTRO_VIDEO ? (
-            <video
-              ref={videoRef}
-              src={INTRO_VIDEO}
-              autoPlay
-              muted
-              playsInline
-              className="w-full h-full object-cover"
-              onEnded={() => setReady(true)}
-            />
+            <>
+              <video
+                ref={videoRef}
+                src={INTRO_VIDEO}
+                autoPlay
+                muted={muted}
+                playsInline
+                className="w-full h-full object-contain"
+                onEnded={() => setReady(true)}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  const v = videoRef.current;
+                  if (v) {
+                    v.muted = !v.muted;
+                    if (!v.muted) v.play().catch(() => {});
+                    setMuted(v.muted);
+                  }
+                }}
+                className="absolute bottom-4 right-4 z-20 flex items-center gap-1.5 bg-black/60 backdrop-blur-sm border border-white/15 px-2.5 py-1.5 text-white/90 hover:border-primary/60 hover:text-primary transition-colors"
+                aria-label={muted ? "Unmute" : "Mute"}
+              >
+                {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+              </button>
+            </>
           ) : (
             <AnimatePresence mode="wait">
               <motion.img
@@ -564,50 +583,11 @@ function getYouTubeEmbedUrl(url: string) {
     : "";
 }
 
-function LiveEmbed({ src, title }: { src: string; title: string }) {
-  const [loaded, setLoaded] = useState(false);
-
-  useEffect(() => {
-    setLoaded(false);
-  }, [src]);
-
-  return (
-    <div className="relative h-full w-full bg-zinc-950">
-      {!loaded && (
-        <div className="absolute inset-0 z-[5] flex flex-col items-center justify-center gap-3 bg-zinc-950 text-muted-foreground">
-          <div className="w-7 h-7 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-          <p
-            className="text-[10px] font-mono tracking-widest uppercase"
-            style={{ fontFamily: "'JetBrains Mono', monospace" }}
-          >
-            Waking up the live server…
-          </p>
-        </div>
-      )}
-      <iframe
-        src={src}
-        title={`${title} — live demo`}
-        className="h-full w-full border-0"
-        onLoad={() => setLoaded(true)}
-        allow="accelerometer; gyroscope; fullscreen; xr-spatial-tracking"
-      />
-      <a
-        href={src}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="absolute bottom-3 right-3 z-10 flex items-center gap-1.5 bg-black/70 backdrop-blur-sm border border-white/15 px-3 py-1.5 text-[10px] font-mono tracking-widest uppercase text-white/90 hover:border-primary/60 hover:text-primary transition-colors"
-        style={{ fontFamily: "'JetBrains Mono', monospace" }}
-      >
-        Open live site <ExternalLink size={11} />
-      </a>
-    </div>
-  );
-}
-
 function ProjectSlider() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [mediaIndex, setMediaIndex] = useState(0);
+  const [zoomed, setZoomed] = useState(false);
 
   const go = (next: number) => {
     setDirection(
@@ -631,14 +611,9 @@ function ProjectSlider() {
   const video = media.video;
   const youtubeEmbed = getYouTubeEmbedUrl(project.youtube);
   const mediaSlides: Array<{
-    type: "image" | "youtube" | "video" | "live";
+    type: "image" | "youtube" | "video";
     src: string;
   }> = images.map((src) => ({ type: "image", src }));
-
-  // Cosmo leads with a real interactive embed of the live site.
-  if (project.embedLive && project.live) {
-    mediaSlides.unshift({ type: "live", src: project.live });
-  }
 
   // Cosmo's YouTube demo sits at the center of its ordered image chain.
   // Kiln stays image-only while its `youtube` value is empty.
@@ -654,17 +629,25 @@ function ProjectSlider() {
   const activeSlide = mediaSlides[mediaIndex];
 
   useEffect(() => {
-    if (
-      slideCount <= 1 ||
-      activeSlide?.type === "youtube" ||
-      activeSlide?.type === "live"
-    )
-      return;
+    if (slideCount <= 1 || activeSlide?.type === "youtube" || zoomed) return;
     const id = window.setInterval(() => {
       setMediaIndex((i) => (i + 1) % slideCount);
     }, 4500);
     return () => window.clearInterval(id);
-  }, [slideCount, currentIndex, activeSlide?.type]);
+  }, [slideCount, currentIndex, activeSlide?.type, zoomed]);
+
+  useEffect(() => {
+    setZoomed(false);
+  }, [currentIndex]);
+
+  useEffect(() => {
+    if (!zoomed) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setZoomed(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [zoomed]);
 
   const liveUrl = project.live?.trim();
   const showLive = Boolean(liveUrl) && liveUrl !== project.repo;
@@ -767,9 +750,7 @@ function ProjectSlider() {
               transition={{ duration: 0.4, ease: easeOut }}
               className="absolute top-10 inset-x-0 bottom-0"
             >
-              {activeSlide?.type === "live" ? (
-                <LiveEmbed src={activeSlide.src} title={project.title} />
-              ) : activeSlide?.type === "youtube" ? (
+              {activeSlide?.type === "youtube" ? (
                 <iframe
                   src={activeSlide.src}
                   title={`${project.title} demo video`}
@@ -789,11 +770,21 @@ function ProjectSlider() {
                   controls
                 />
               ) : activeSlide?.type === "image" ? (
-                <img
-                  src={activeSlide.src}
-                  alt={`${project.title} preview`}
-                  className="h-full w-full object-cover"
-                />
+                <button
+                  type="button"
+                  onClick={() => setZoomed(true)}
+                  className="group/zoom relative h-full w-full cursor-zoom-in"
+                  aria-label="Enlarge screenshot"
+                >
+                  <img
+                    src={activeSlide.src}
+                    alt={`${project.title} preview`}
+                    className="h-full w-full object-contain"
+                  />
+                  <span className="absolute bottom-3 right-3 flex items-center gap-1.5 bg-black/60 backdrop-blur-sm border border-white/15 px-2.5 py-1.5 text-[10px] font-mono tracking-widest uppercase text-white/80 opacity-0 group-hover/zoom:opacity-100 transition-opacity">
+                    <Maximize2 size={12} /> Enlarge
+                  </span>
+                </button>
               ) : (
                 <div
                   className={`flex h-full flex-col justify-between p-8 ${
@@ -876,6 +867,36 @@ function ProjectSlider() {
           ))}
         </div>
       </div>
+
+      <AnimatePresence>
+        {zoomed && activeSlide?.type === "image" && (
+          <motion.div
+            className="fixed inset-0 z-[100] bg-background/95 backdrop-blur-xl flex items-center justify-center p-4"
+            onClick={() => setZoomed(false)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <button
+              type="button"
+              onClick={() => setZoomed(false)}
+              className="absolute top-6 right-6 text-muted-foreground hover:text-primary bg-card/50 p-2.5 rounded-full border border-border"
+            >
+              <X size={24} />
+            </button>
+            <motion.img
+              src={activeSlide.src}
+              alt={`${project.title} preview, enlarged`}
+              className="max-w-full max-h-[85vh] object-contain"
+              onClick={(e) => e.stopPropagation()}
+              initial={{ scale: 0.92, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.96, opacity: 0 }}
+              transition={{ duration: 0.28, ease: easeOut }}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
