@@ -42,6 +42,7 @@ import {
   Handshake,
   Gamepad2,
   Dumbbell,
+  FileDown,
 } from "lucide-react";
 
 const imgAbout = (
@@ -260,8 +261,10 @@ const PROJECTS = [
     category: "AI · Full Stack",
     highlight: "Evidence-backed memos",
     live: "", // Paste the deployed website URL here, if available.
+    embedLive: false,
     youtube: "", // Kiln uses image slides only.
     repo: "https://github.com/quangg1/AI_Research_Agent",
+    memoPdf: `${import.meta.env.BASE_URL}kiln-sample-memo.pdf`,
   },
   {
     id: "cosmo-learn" as const,
@@ -280,9 +283,11 @@ const PROJECTS = [
     ],
     category: "Full Stack · AI",
     highlight: "Planets that behave",
-    live: "", // Paste the deployed website URL here, if available.
+    live: "https://cosmo-learn-fr.onrender.com/",
+    embedLive: true, // Show a real, interactive iframe of `live` as the first demo slide.
     youtube: "", // Paste the Cosmo Learn YouTube URL here.
     repo: "https://github.com/quangg1/ASTRO_EDU",
+    memoPdf: "",
   },
 ];
 const EXPERIENCE = [
@@ -559,6 +564,46 @@ function getYouTubeEmbedUrl(url: string) {
     : "";
 }
 
+function LiveEmbed({ src, title }: { src: string; title: string }) {
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    setLoaded(false);
+  }, [src]);
+
+  return (
+    <div className="relative h-full w-full bg-zinc-950">
+      {!loaded && (
+        <div className="absolute inset-0 z-[5] flex flex-col items-center justify-center gap-3 bg-zinc-950 text-muted-foreground">
+          <div className="w-7 h-7 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+          <p
+            className="text-[10px] font-mono tracking-widest uppercase"
+            style={{ fontFamily: "'JetBrains Mono', monospace" }}
+          >
+            Waking up the live server…
+          </p>
+        </div>
+      )}
+      <iframe
+        src={src}
+        title={`${title} — live demo`}
+        className="h-full w-full border-0"
+        onLoad={() => setLoaded(true)}
+        allow="accelerometer; gyroscope; fullscreen; xr-spatial-tracking"
+      />
+      <a
+        href={src}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="absolute bottom-3 right-3 z-10 flex items-center gap-1.5 bg-black/70 backdrop-blur-sm border border-white/15 px-3 py-1.5 text-[10px] font-mono tracking-widest uppercase text-white/90 hover:border-primary/60 hover:text-primary transition-colors"
+        style={{ fontFamily: "'JetBrains Mono', monospace" }}
+      >
+        Open live site <ExternalLink size={11} />
+      </a>
+    </div>
+  );
+}
+
 function ProjectSlider() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(1);
@@ -586,9 +631,14 @@ function ProjectSlider() {
   const video = media.video;
   const youtubeEmbed = getYouTubeEmbedUrl(project.youtube);
   const mediaSlides: Array<{
-    type: "image" | "youtube" | "video";
+    type: "image" | "youtube" | "video" | "live";
     src: string;
   }> = images.map((src) => ({ type: "image", src }));
+
+  // Cosmo leads with a real interactive embed of the live site.
+  if (project.embedLive && project.live) {
+    mediaSlides.unshift({ type: "live", src: project.live });
+  }
 
   // Cosmo's YouTube demo sits at the center of its ordered image chain.
   // Kiln stays image-only while its `youtube` value is empty.
@@ -604,7 +654,12 @@ function ProjectSlider() {
   const activeSlide = mediaSlides[mediaIndex];
 
   useEffect(() => {
-    if (slideCount <= 1 || activeSlide?.type === "youtube") return;
+    if (
+      slideCount <= 1 ||
+      activeSlide?.type === "youtube" ||
+      activeSlide?.type === "live"
+    )
+      return;
     const id = window.setInterval(() => {
       setMediaIndex((i) => (i + 1) % slideCount);
     }, 4500);
@@ -675,6 +730,16 @@ function ProjectSlider() {
                   <ExternalLink size={14} /> Live website
                 </a>
               )}
+              {project.memoPdf && (
+                <a
+                  href={project.memoPdf}
+                  download
+                  className="flex items-center gap-2 border border-border px-4 py-2.5 text-xs font-mono text-foreground/80 hover:border-primary/50 hover:text-primary transition-colors"
+                >
+                  <FileDown size={14} />
+                  Download sample memo (PDF)
+                </a>
+              )}
             </div>
           </motion.div>
         </AnimatePresence>
@@ -702,7 +767,9 @@ function ProjectSlider() {
               transition={{ duration: 0.4, ease: easeOut }}
               className="absolute top-10 inset-x-0 bottom-0"
             >
-              {activeSlide?.type === "youtube" ? (
+              {activeSlide?.type === "live" ? (
+                <LiveEmbed src={activeSlide.src} title={project.title} />
+              ) : activeSlide?.type === "youtube" ? (
                 <iframe
                   src={activeSlide.src}
                   title={`${project.title} demo video`}
