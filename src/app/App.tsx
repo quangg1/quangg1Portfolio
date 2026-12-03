@@ -8,6 +8,9 @@ import {
 import { SmoothScroll, scrollToId } from "./components/SmoothScroll";
 
 const HeroScene = lazy(() => import("./components/HeroScene"));
+import NowSection from "./components/NowSection";
+import GitHubSection from "./components/GitHubSection";
+import ScrollProgress from "./components/ScrollProgress";
 import {
   Github,
   ExternalLink,
@@ -46,6 +49,7 @@ import {
   Volume2,
   VolumeX,
   Maximize2,
+  Bot,
 } from "lucide-react";
 
 const imgAbout = (
@@ -88,6 +92,7 @@ const NAV_ITEMS = [
   "Human",
   "Skills",
   "Projects",
+  "GitHub",
   "Experience",
   "Education",
 ];
@@ -180,6 +185,16 @@ const SKILLS = [
     category: "AI",
     icon: <Cpu size={16} />,
     items: ["LangGraph + RAG", "Gemini / OpenAI", "n8n workflows"],
+  },
+  {
+    category: "AI Engineering",
+    icon: <Bot size={16} />,
+    items: [
+      "LLM agents & tool use",
+      "MCP servers & integrations",
+      "Prompt / context engineering",
+      "Evaluation & guardrails",
+    ],
   },
   {
     category: "DevOps",
@@ -293,6 +308,15 @@ const PROJECTS = [
 ];
 const EXPERIENCE = [
   {
+    role: "AI Engineer",
+    company: "FPT",
+    period: "Sep 2026 — Present",
+    location: "Ho Chi Minh City",
+    description:
+      "Full-time since 10 Sep 2026. Building LLM agents and AI-assisted workflows for engineering and business teams: choosing the model, wiring the tools and context, and measuring results against a baseline before anyone relies on them. Human approval stays in the loop for anything irreversible.",
+    tags: ["LLM agents", "MCP", "RAG", "LangGraph", "Python", "TypeScript"],
+  },
+  {
     role: "AI Engineer Intern",
     company: "Veron Group Company",
     period: "Jul 2025 — Jan 2026",
@@ -306,7 +330,7 @@ const EDUCATION = {
   degree: "Bachelor of Information Technology",
   major: "Software Engineering",
   school: "University of Technology and Engineering",
-  period: "Aug 2022 — Nov 2026",
+  period: "Aug 2022 — Nov 2026 · Graduated",
   gpa: "3.0",
 };
 const CERTS = [
@@ -317,9 +341,9 @@ const CERTS = [
   },
 ];
 const STATS = [
-  { value: "890", label: "English, mostly" },
-  { value: "6 mo", label: "Survived intern life" },
-  { value: "4", label: "Things I actually shipped" },
+  { value: "890", label: "TOEIC score" },
+  { value: "45", label: "Public repos" },
+  { value: "2", label: "Roles: intern to AI Engineer" },
 ];
 
 const easeOut = [0.22, 1, 0.36, 1] as const;
@@ -1102,8 +1126,8 @@ export default function App() {
   const typed = useTypingEffect([
     "I build things, then I fix them",
     "Will debug for cà phê sữa đá",
+    "AI Engineer @ FPT, building agents",
     "Backend by day, Google by night",
-    "Looking for a team that ships",
   ]);
 
   useEffect(() => {
@@ -1113,7 +1137,9 @@ export default function App() {
         "about",
         "human",
         "skills",
+        "now",
         "projects",
+        "github",
         "experience",
         "education",
         "contact",
@@ -1141,6 +1167,7 @@ export default function App() {
 
   return (
     <SmoothScroll enabled={!showIntro}>
+    <ScrollProgress />
     <div
       className="min-h-screen bg-background text-foreground selection:bg-primary selection:text-white overflow-x-hidden"
       style={{ fontFamily: "'Inter', sans-serif" }}
@@ -1318,7 +1345,7 @@ export default function App() {
                   fontFamily: "'JetBrains Mono', monospace",
                 }}
               >
-                Open to internships — and good cà phê
+                AI Engineer @ FPT · since 10 Sep 2026
               </span>
             </motion.div>
 
@@ -1366,7 +1393,8 @@ export default function App() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.32, duration: 0.55, ease: easeOut }}
             >
-              IT student in HCMC. I like taking things apart
+              AI Engineer at FPT, based in HCMC. Software Engineering
+              graduate. I like taking things apart
               until they make sense — laptops, APIs, and
               occasionally my weekend. Then I put them back
               together so people can actually use them.
@@ -1455,7 +1483,7 @@ export default function App() {
                   {"  "}
                   <span className="text-accent">studies</span>:{" "}
                   <span className="text-foreground/70">
-                    &quot;IT + a lot of Googling&quot;
+                    &quot;SE grad · Nov 2026&quot;
                   </span>
                   ,
                   <br />
@@ -1469,7 +1497,7 @@ export default function App() {
                   {"  "}
                   <span className="text-accent">now</span>:{" "}
                   <span className="text-green-400">
-                    &quot;looking for a kind team&quot;
+                    &quot;AI Engineer @ FPT&quot;
                   </span>
                   <br />
                   {"}"}
@@ -1516,6 +1544,8 @@ export default function App() {
           <ChevronDown size={20} />
         </button>
       </section>
+
+      <NowSection onContact={() => scrollTo("contact")} />
 
       <section
         id="about"
@@ -1610,11 +1640,11 @@ export default function App() {
                     size={13}
                     className="text-primary"
                   />
-                  <span>Free to start anytime</span>
+                  <span>AI Engineer @ FPT</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Zap size={13} className="text-primary" />
-                  <span>On-site / Hybrid</span>
+                  <span>Open to collabs &amp; talks</span>
                 </div>
               </div>
 
@@ -1878,7 +1908,7 @@ export default function App() {
             </h2>
           </div>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-8">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {SKILLS.map((group, gi) => (
               <motion.div
                 key={group.category}
@@ -1997,6 +2027,8 @@ export default function App() {
         </div>
       </section>
 
+      <GitHubSection />
+
       <section
         id="experience"
         className="py-24 border-t border-border bg-card/30 scroll-mt-20"
@@ -2009,7 +2041,7 @@ export default function App() {
                 fontFamily: "'JetBrains Mono', monospace",
               }}
             >
-              05 / Experience
+              06 / Experience
             </span>
             <div className="flex-1 h-px bg-border" />
           </div>
@@ -2122,7 +2154,7 @@ export default function App() {
                 fontFamily: "'JetBrains Mono', monospace",
               }}
             >
-              06 / Education
+              07 / Education
             </span>
             <div className="flex-1 h-px bg-border" />
           </div>
@@ -2186,7 +2218,7 @@ export default function App() {
                 fontFamily: "'JetBrains Mono', monospace",
               }}
             >
-              07 / Contact
+              08 / Contact
             </span>
             <div className="flex-1 h-px bg-border" />
           </div>
@@ -2202,7 +2234,7 @@ export default function App() {
                 <span className="text-primary">SERIOUSLY</span>
               </h2>
               <p className="text-muted-foreground leading-relaxed mb-8 text-sm md:text-base">
-                Got an internship, a question, or a meme about
+                Got an AI project, a collab, a question, or a meme about
                 bugs? Inbox is open. I reply faster than I
                 refactor.
               </p>
